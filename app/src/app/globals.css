@@ -362,3 +362,24 @@ dialog::backdrop {
 .q-edge-end {bottom:9px}
 .q-edge:hover {background:var(--openui-sunk,Canvas);border-color:currentColor}
 .q-edge:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+
+/* Keep the copy affordance visible over both Prism themes, including touch screens. */
+.openui-code-block-wrapper button.openui-code-block-copy-button {
+  z-index: 1;
+  opacity: 1;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid color-mix(in srgb, CanvasText 24%, Canvas);
+  box-shadow: 0 1px 3px #0001;
+}
+.openui-code-block-wrapper button.openui-code-block-copy-button:hover {
+  background: color-mix(in srgb, CanvasText 9%, Canvas);
+  border-color: currentColor;
+}
+.openui-code-block-wrapper button.openui-code-block-copy-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.openui-code-block-wrapper .openui-code-block-syntax-highlighter {
+  padding-inline-end: 3rem !important;
+}

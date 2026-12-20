@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -181,13 +182,57 @@ export function getSyncedMessages(threadId: string, dataDir = getSyncDataDir()):
   }
 }
 
+// A pre-fix sync mirror can end at an old error even when AGY kept running.
+// Reuse the replay already supplied by session/load. Never send a prompt or
+// replace existing turns. Match a unique sequence of user prompts, not IDs,
+// since AGY generates fresh message IDs on replay.
+export function missingTurns(
+  cached: { role: string; content?: unknown }[],
+  replay: { role: string; content?: unknown }[],
+) {
+  const users = cached.filter(m => m.role === "user").slice(-5);
+  if (users.length < 3 || !users.every(m => typeof m.content === "string" && m.content.trim())) return [];
+  const positions = replay.flatMap((m, i) => m.role === "user" ? [i] : []);
+  const ends = positions.filter((_, i) => i + 1 >= users.length && users.every((m, j) =>
+    m.content === replay[positions[i + 1 - users.length + j]].content));
+  if (ends.length !== 1) return [];
+  const next = positions.find(i => i > ends[0]);
+  return next === undefined ? [] : replay.slice(next);
+}
+
+export async function restoreOversizedMirror(
+  threadId: string, sessionId: string,
+  replay: () => { role: string; content?: unknown }[],
+  dataDir = getSyncDataDir(),
+) {
+  const file = getMessagesFilePath(threadId, dataDir);
+  if (!existsSync(file) || statSync(file).size < 10 * 1024 * 1024) return;
+  const state = readStateSync(dataDir);
+  if (!sessionId || state.acpSessionIds[threadId] !== sessionId) return;
+  const saved = getSyncedMessages(threadId, dataDir) as { role: string; content?: unknown }[] | null;
+  const tail = saved?.at(-1);
+  if (!saved || tail?.role !== "assistant" || typeof tail.content !== "string" ||
+      !tail.content.includes("agent executor error:")) return;
+  const extra = missingTurns(saved, replay());
+  if (extra.length) await saveSyncedMessages(threadId, [...saved, ...extra], {
+    dataDir, expectedVersion: state.version,
+  });
+}
+
 export async function saveSyncedMessages(
   threadId: string,
   messages: unknown[],
-  options?: { clientId?: string; dataDir?: string },
+  options?: { clientId?: string; dataDir?: string; expectedVersion?: number },
 ): Promise<SyncedState> {
   const dataDir = options?.dataDir ?? getSyncDataDir();
   return withSyncLock(() => {
+    if (options?.expectedVersion !== undefined) {
+      const latest = readStateSync(dataDir);
+      if (latest.version !== options.expectedVersion) return latest;
+    }
+    // Delayed writes from another tab must not discard completed turns.
+    const saved = getSyncedMessages(threadId, dataDir);
+    if (saved && saved.length > messages.length) return readStateSync(dataDir);
     atomicWriteJson(getMessagesFilePath(threadId, dataDir), messages);
     const state = readStateSync(dataDir);
     const now = Date.now();

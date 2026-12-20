@@ -1,3 +1,4 @@
+import { restoreOversizedMirror } from "@/lib/acp/sync-store";
 import type { BufferedRun } from "@/lib/acp/run-buffer";
 import {
   convertReplayedUpdatesToMessages,
@@ -693,6 +694,11 @@ async function createSessionEntry(options: GetOrCreateSessionOptions): Promise<A
       await new Promise((r) => setTimeout(r, 150));
     }
 
+    if (entry.sessionId === options.acpSessionId && replayUpdates.length) {
+      await restoreOversizedMirror(options.threadId, entry.sessionId,
+        () => convertReplayedUpdatesToMessages(replayUpdates))
+        .catch(() => console.warn("Could not refresh the saved conversation view."));
+    }
     SESSIONS.set(options.threadId, entry);
     return entry;
   } catch (err) {
@@ -904,7 +910,7 @@ export async function listHistoricalAcpSessions(cwd?: string): Promise<Historica
   const [cliResult, appResult, quartzResult] = await Promise.allSettled([
     listSessionsFromStore(resolvedCwd, "antigravity-cli"),
     listSessionsFromStore(resolvedCwd, "antigravity"),
-    listQuartzSessions(resolvedCwd),
+    process.env.QUARTZ_AGY === "1" ? [] : listQuartzSessions(resolvedCwd),
   ]);
 
   const byId = new Map<string, HistoricalAcpSession>();
@@ -933,7 +939,7 @@ export async function listHistoricalAcpSessions(cwd?: string): Promise<Historica
     byId.size === 0 &&
     cliResult.status === "rejected" &&
     appResult.status === "rejected" &&
-    quartzResult.status === "rejected"
+    (process.env.QUARTZ_AGY === "1" || quartzResult.status === "rejected")
   ) {
     throw cliResult.reason;
   }

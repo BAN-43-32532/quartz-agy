@@ -1,5 +1,6 @@
 "use client";
 
+import { advancesTranscript } from "@/lib/transcript";
 import type { SyncChangeEvent } from "@/lib/acp/sync-store";
 import { acpStore } from "@/lib/client/acp-store";
 import {
@@ -37,9 +38,11 @@ export function ThreadSyncManager() {
   useEffect(() => {
     let cancelled = false;
 
+    let generation = 0;
     const applyRemoteAndRefresh = async (changedThreadId?: string) => {
+      const request = ++generation;
       const remote = await fetchRemoteSyncState();
-      if (cancelled || !remote) return;
+      if (cancelled || !remote || request !== generation || remote.version < lastVersionRef.current) return;
 
       lastVersionRef.current = remote.version;
       writeStoredThreads(remote.threads);
@@ -52,17 +55,13 @@ export function ThreadSyncManager() {
         !isRunningRef.current &&
         (!changedThreadId || changedThreadId === activeId)
       ) {
+        const current = messagesRef.current;
         const remoteMsgs = await fetchRemoteMessages(activeId);
-        if (cancelled || !remoteMsgs || isRunningRef.current) return;
-        const currentMsgs = messagesRef.current;
-        if (
-          remoteMsgs.length !== currentMsgs.length ||
-          JSON.stringify(remoteMsgs[remoteMsgs.length - 1]) !==
-            JSON.stringify(currentMsgs[currentMsgs.length - 1])
-        ) {
-          await enqueueMessageWrite(activeId, remoteMsgs, { skipRemoteSync: true });
-          setMessages(remoteMsgs as Message[]);
-        }
+        if (cancelled || !remoteMsgs || request !== generation ||
+            selectedThreadIdRef.current !== activeId || isRunningRef.current ||
+            messagesRef.current !== current || !advancesTranscript(current, remoteMsgs)) return;
+        setMessages(remoteMsgs);
+        await enqueueMessageWrite(activeId, remoteMsgs, { skipRemoteSync: true });
       }
     };
 

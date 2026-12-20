@@ -1,5 +1,6 @@
 "use client";
 
+import { advancesTranscript } from "@/lib/transcript";
 import type { AcpSessionSnapshot, ReplayedTranscriptMessage } from "@/lib/acp/types";
 import { acpStore } from "@/lib/client/acp-store";
 import { createAcpStreamAdapter } from "@/lib/client/acp-stream-adapter";
@@ -326,11 +327,18 @@ export function createAntigravityChatBindings(): {
         },
         async getMessages(threadId: string) {
           const remoteMsgs = await fetchRemoteMessages(threadId);
-          if (remoteMsgs && remoteMsgs.length > 0) {
-            await enqueueMessageWrite(threadId, remoteMsgs, { skipRemoteSync: true });
-            return remoteMsgs;
+          await writeQueues.get(threadId)?.catch(() => {});
+          const local = await readMessagesFromStore(threadId);
+          if (!remoteMsgs || !advancesTranscript(local, remoteMsgs)) {
+            // Repair the local server mirror after an oversized save failed.
+            if (remoteMsgs && local.length > remoteMsgs.length &&
+                (!remoteMsgs.length || remoteMsgs.at(-1)?.id === local[remoteMsgs.length - 1]?.id)) {
+              void enqueueMessageWrite(threadId, local);
+            }
+            return local;
           }
-          return readMessagesFromStore(threadId);
+          await enqueueMessageWrite(threadId, remoteMsgs, { skipRemoteSync: true });
+          return remoteMsgs;
         },
         async updateThread(thread: Thread) {
           const prev = readJson<Thread[]>(THREADS_KEY, []);

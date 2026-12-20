@@ -81,8 +81,11 @@ export function ThreadRunRecovery() {
             const baseMessages = cutIdx >= 0 ? current.slice(0, cutIdx + 1) : current;
             const reply = new Map<string, Message>();
             const syncMessages = (message: Message) => {
+              if (controller.signal.aborted) return;
               reply.set(message.id, message);
-              setMessages([...baseMessages, ...reply.values()]);
+              if (baseMessages.length + reply.size >= current.length) {
+                setMessages([...baseMessages, ...reply.values()]);
+              }
             };
 
             await processStreamedMessage({
@@ -95,7 +98,7 @@ export function ThreadRunRecovery() {
             if (activeRunKey) {
               recoveredRunsRef.current.add(activeRunKey);
             }
-            if (reply.size > 0) {
+            if (!controller.signal.aborted && reply.size > 0 && baseMessages.length + reply.size >= current.length) {
               const finalMessages = [...baseMessages, ...reply.values()];
               setMessages(finalMessages);
               await enqueueMessageWrite(selectedThreadId, finalMessages);
@@ -155,6 +158,7 @@ export function ThreadRunRecovery() {
           snapshot?: AcpSessionSnapshot;
           messages?: ReplayedTranscriptMessage[];
         };
+        if (controller.signal.aborted) return;
         if (data.snapshot) {
           acpStore.setSnapshot(selectedThreadId, data.snapshot);
         }
