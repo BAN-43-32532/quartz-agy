@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-openui-theme="dark"], [data-openui-theme="dark"] *));
+
+:root {
+  color-scheme: light dark;
+}
+
+/* Stop scroll gestures over the modal or backdrop from chaining to the background */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.openui-agent-sidebar-content--collapsed {
+  visibility: hidden;
+}
+
+.openui-agent-sidebar-container--collapsed .antigravity-sidebar-footer-bar,
+.openui-agent-sidebar-container--collapsed .antigravity-sidebar-footer-actions {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.openui-agent-thread-header {
+  display: none;
+}
+
+.openui-agent-container--mobile .openui-agent-mobile-header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Keep mobile drawer New Chat button proportional and in-flow (not floating over footer) */
+.openui-agent-container--mobile .openui-agent-sidebar-primary-actions {
+  padding: 12px 16px 0;
+}
+
+.openui-agent-container--mobile .openui-agent-new-chat-floating-button.openui-button-base {
+  position: static;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  justify-content: flex-start;
+  gap: 8px;
+  background-color: var(--openui-sunk);
+  color: var(--openui-text-neutral-primary);
+  border: 1px solid var(--openui-border-default);
+}
+
+.openui-agent-container--mobile .openui-agent-new-chat-floating-button.openui-button-base:not(:disabled):hover,
+.openui-agent-container--mobile .openui-agent-new-chat-floating-button.openui-button-base:not(:disabled):active {
+  background-color: var(--openui-sunk-deep);
+  opacity: 1;
+}
+
+.antigravity-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.antigravity-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.openui-agent-thread-container:not(:has(.openui-agent-welcome-screen))
+  .openui-agent-thread-scroll-area {
+  padding-top: var(--openui-space-l);
+}
+
+.openui-agent-thread-composer__input-wrapper.antigravity-composer-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  overflow: visible;
+}
+
+.openui-agent-thread-composer__input-wrapper.antigravity-composer-stack
+  .openui-agent-thread-composer__input {
+  flex: 0 0 auto;
+  width: 100%;
+  resize: none;
+  min-height: 40px;
+  max-height: min(200px, 35dvh);
+  padding-top: 8px;
+  overscroll-behavior: contain;
+}
+
+.antigravity-composer-popover[popover] {
+  overscroll-behavior: contain;
+}
+
+@supports (position-area: block-start) {
+  .antigravity-composer-popover[popover] {
+    inset: auto;
+    margin: 0 0 8px 0;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .antigravity-composer-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    left: var(--ag-popover-left, 16px);
+    bottom: var(--ag-popover-bottom, 72px);
+  }
+}
+
+/* Compact, wrapping tables in Quartz Web conversations, including OpenUI and Markdown. */
+.openui-shell-thread-message-assistant :is(.openui-scrollable-table-wrapper, .openui-table-container) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+.openui-shell-thread-message-assistant .openui-table-container {
+  border-radius: 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.openui-shell-thread-message-assistant .openui-scrollable-table-scroll-container::-webkit-scrollbar { display: block; height: 6px; }
+.openui-shell-thread-message-assistant .openui-scrollable-table-control { display: none; }
+.openui-shell-thread-message-assistant table.openui-table {
+  width: 100% !important;
+  min-width: var(--qw-min, 0);
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 1.48;
+  letter-spacing: normal;
+}
+.openui-shell-thread-message-assistant .openui-table :is(td,th) {
+  box-sizing: border-box;
+  padding: 6px 10px;
+  vertical-align: top;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.48;
+  font-weight: 400;
+  font-variation-settings: normal;
+}
+.openui-shell-thread-message-assistant .openui-table :is(.openui-table-head-label, .openui-table-head-content, a, p, span, code, pre, li) {
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.48;
+}
+.openui-shell-thread-message-assistant .openui-table .openui-table-head-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: inherit;
+}
+.openui-shell-thread-message-assistant .openui-table th:not([align]) { text-align: left; }
+.openui-shell-thread-message-assistant .openui-table :is(p,ul,ol,pre) { margin-block: 0; }
+.openui-shell-thread-message-assistant .openui-table :is(pre,code) { white-space: pre-wrap; font-size: .92em; }
+.openui-shell-thread-message-assistant .openui-table :is(td,th) + :is(td,th) { border-inline-start: 1px solid var(--openui-border-default); }
+@media (max-width: 680px) {
+  .openui-shell-thread-message-assistant .openui-table :is(td,th) { padding: 5px 7px; font-size: 13px; }
+}
+
+
+/* Snippet cards use the available thread width, including in narrow panels. */
+.openui-shell-thread-message-assistant .openui-small-card-block--value-card {
+  --openui-small-card-gap: 8px;
+}
+.openui-shell-thread-message-assistant .openui-small-card-block--value-card .openui-value-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.openui-shell-thread-message-assistant .openui-value-card__rhs {
+  margin-left: 0;
+  max-width: 44%;
+}
+.openui-shell-thread-message-assistant .openui-value-card :is(.openui-text-block, .openui-icon-text, .openui-image-text, .openui-value-card__rhs-content, .openui-text-block__primary, .openui-text-block__secondary, .openui-text-block span) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+}
+@container (max-width: 410px) {
+  .openui-shell-thread-message-assistant .openui-small-card-block--value-card .openui-value-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .openui-shell-thread-message-assistant .openui-value-card__rhs {
+    max-width: 100%;
+  }
+}
+/* The toolbar shares the viewport with the OpenUI workspace. */
+.q-top + div .openui-agent-container {
+  height: calc(100dvh - 36px);
+  min-height: 0;
+  width: 100%;
+}
+.q-top + div .openui-agent-sidebar-content {
+  min-height: 0;
+  overflow-y: auto;
+}
+.q-top + div .openui-agent-sidebar-footer {
+  flex-shrink: 0;
+}
+@media (max-height: 560px) {
+  .q-top + div .openui-agent-container .openui-agent-sidebar-container {
+    gap: 8px;
+    padding-block: 8px;
+  }
+}
+
+.openui-shell-thread-message-assistant .openui-small-card-block--value-card .openui-small-card-block__grid {
+  display: flex;
+  flex-direction: column;
+}
+.openui-shell-thread-message-assistant .openui-small-card-block--value-card .openui-small-card-block__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.openui-shell-thread-message-assistant .openui-small-card-block--value-card .openui-small-card-block__item {
+  grid-column: 1 / -1;
+}
+
+/* Preserve the chat column and reserve the whole right group, including Queue. */
+.openui-agent-thread-composer .openui-agent-thread-composer__action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  height: auto;
+  min-width: 0;
+}
+.openui-agent-thread-composer__action-bar > .q-tools {
+  display: flex;
+  flex: 1 1 350px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.q-tools button[aria-label^="Model:"] { min-width: 90px; flex-shrink: 1; }
+.openui-agent-thread-composer__action-bar > .q-send {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.q-send [data-context-usage] { white-space: nowrap; flex-shrink: 0; }
+.q-tools > :is(button, div) { max-width: 100%; }
+.q-tools > button[aria-label^="Model:"] { max-width: 220px; }
+.q-tools > button[aria-label^="Permission mode:"] { white-space: nowrap; }
+
+/* Native scrollbar remains draggable across its full width. */
+.openui-agent-thread-scroll-container .openui-agent-thread-scroll-area {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  scroll-behavior: auto;
+  overflow-anchor: none;
+}
+.openui-agent-thread-scroll-container .openui-agent-thread-scroll-area::-webkit-scrollbar { width: 15px; }
+.openui-agent-thread-scroll-container .openui-agent-thread-scroll-area::-webkit-scrollbar-track { background: color-mix(in srgb, currentColor 5%, transparent); }
+.openui-agent-thread-scroll-container .openui-agent-thread-scroll-area::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background: color-mix(in srgb, currentColor 42%, transparent) padding-box;
+  border-radius: 10px;
+  min-height: 38px;
+}
+.openui-agent-thread-scroll-container .openui-agent-thread-scroll-area::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, currentColor 66%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+ .openui-agent-thread-scroll-container .openui-agent-thread-scroll-area {
+   scrollbar-color: color-mix(in srgb,currentColor 48%,transparent) transparent;
+ }
+}
+.openui-agent-thread-scroll-area--user-message-anchor .openui-agent-thread-messages > :last-child { min-height: 0 !important; }
+.q-rail-wrap {
+  position: absolute; top: 10%; bottom: 12%; right: 16px;
+  display: flex; align-items: center; pointer-events: none; z-index: 4;
+}
+.q-turn-rail {
+  position: relative; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; pointer-events: auto;
+}
+.q-turn-rail button {
+  display:grid;place-items:center; width: 19px; height: 17px; cursor:pointer;
+  color: inherit; border-radius:5px;
+}
+.q-turn-rail button::before {content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.29}
+.q-turn-rail button[aria-current]::before {opacity:.9;width:7px;height:7px}
+.q-turn-rail button:is(:hover,:focus-visible)::before {opacity:1;transform:scale(1.3)}
+.q-turn-rail button:focus-visible {outline:1px solid currentColor;outline-offset:-1px}
+.q-turn-preview {
+  position:fixed;transform:translateY(-50%);max-width:min(290px,65vw);padding:7px 10px;
+  border-radius:10px;background:var(--openui-foreground,Canvas);color:var(--openui-text-neutral-primary,CanvasText);
+  border:1px solid var(--openui-border-default,#8884);box-shadow:0 4px 18px #0002;
+  font-size:12px;line-height:1.45;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.openui-agent-thread-scroll-container:has(.q-turn-rail) .openui-agent-thread-messages { padding-inline-end: max(23px,var(--openui-space-m-l)); }
+
+/* Keep the top and bottom fades off the native scrollbar. */
+.openui-agent-thread-chat-panel .openui-agent-thread-scroll-container::before,
+.openui-agent-thread-chat-panel .openui-agent-thread-scroll-container::after {
+  right: 16px;
+  width: auto;
+  left: 0;
+}
+.openui-agent-thread-chat-panel .openui-agent-thread-scroll-container {
+  min-height: 0;
+  flex: 1 1 0;
+}
+.openui-agent-thread-chat-panel .openui-agent-composer-slot {
+  position: relative;
+  flex: 0 0 auto;
+  max-height: 65dvh;
+  overflow-y: auto;
+}
+
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) {
+  --openui-agent-floating-bottom: 0px;
+}
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) > .openui-agent-composer-slot {
+  position: relative !important;
+}
+.openui-agent-container .openui-agent-thread-container .openui-agent-thread-chat-panel:not(:has(.openui-agent-welcome-screen)) .openui-agent-thread-scroll-area {
+  mask-image: none !important;
+  padding-bottom: 32px !important;
+  scroll-padding-bottom: 32px !important;
+}
+
+.q-edge {
+ position:absolute;left:50%;transform:translateX(-50%);z-index:5;
+ display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+ cursor:pointer;background:var(--openui-foreground,Canvas);
+ color:var(--openui-text-neutral-primary,CanvasText);
+ border:1px solid var(--openui-border-interactive,#8885);
+ box-shadow:0 1px 4px #0002;
+}
+.q-edge-start {top:9px}
+.q-edge-end {bottom:9px}
+.q-edge:hover {background:var(--openui-sunk,Canvas);border-color:currentColor}
+.q-edge:focus-visible {outline:2px solid currentColor;outline-offset:2px}
